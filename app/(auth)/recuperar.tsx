@@ -4,7 +4,7 @@ import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import { authErrorEs, setPasswordResetting, validCode, validEmail } from '@/lib/authFlow';
 import { supabase } from '@/lib/supabase';
 import { space } from '@/theme';
-import { Button, Field, Screen, Text } from '@/ui';
+import { Button, CatMark, Field, Screen, Text } from '@/ui';
 
 // 1) email → 2) código del mail + contraseña nueva. Con código (no link) no hace falta deep link.
 export default function Recuperar() {
@@ -52,7 +52,8 @@ export default function Recuperar() {
   return (
     <Screen scroll={false}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, justifyContent: 'center' }}>
-        <Text variant="label">Bro?</Text>
+        <CatMark size={44} />
+        <Text variant="label" style={{ marginTop: space.sm }}>Bro?</Text>
         <Text variant="title" style={{ marginTop: space.xs, marginBottom: space.xxl }}>Recuperar contraseña</Text>
 
         <Field label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email"

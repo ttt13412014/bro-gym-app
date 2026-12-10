@@ -3,6 +3,7 @@ import { Animated, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleS
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { gutter, line, space } from '@/theme';
 import { haptic } from './feedback';
+import { CatMark } from './CatMark';
 import { HelpDot, type HelpTerm } from './Help';
 import { Text } from './Text';
 import { makeStyles } from './ThemeProvider';
@@ -76,6 +77,9 @@ export function Header({ label, title, right }: { label?: string; title: string;
   const styles = useStyles();
   return (
     <View style={styles.header}>
+      <View style={{ flexShrink: 0, marginRight: space.md, marginBottom: 2 }} importantForAccessibility="no-hide-descendants">
+        <CatMark size={32} />
+      </View>
       <View style={{ flex: 1, flexShrink: 1, minWidth: 0 }}>
         {label ? <Text variant="label">{label}</Text> : null}
         <Text variant="title" style={{ marginTop: label ? space.xs : 0 }}>{title}</Text>
