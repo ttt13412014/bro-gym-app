@@ -265,7 +265,7 @@ export default function Progreso() {
       <Section label="Datos">
         <Row label="Medidas" hint="Peso, meta, cintura, brazos, % de grasa" value="→" onPress={() => router.push('/progreso/medidas')} />
         <Row label="1RM y training max" hint="Cargados y estimados" value="→" onPress={() => router.push('/progreso/maximos')} />
-        <Row label="Ajustes" hint="Cargas, sesión" value="→" onPress={() => router.push('/ajustes')} />
+        <Row label="Ajustes" hint="Cargas, preguntas, sesión" value="→" onPress={() => router.push('/ajustes')} />
       </Section>
     </Screen>
   );

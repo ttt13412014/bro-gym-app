@@ -15,6 +15,7 @@ export { ScoreBar } from './ScoreBar';
 export { ExerciseImage } from './ExerciseImage';
 export { EXERCISE_ROW_H, ExerciseRow, ExerciseThumb } from './ExerciseThumb';
 export { UserBadge } from './UserBadge';
+export { CatMark } from './CatMark';
 export { Stepper } from './Stepper';
 export { ThemeProvider, ThemeScope, makeStyles, useTheme, type ThemeMode } from './ThemeProvider';
 export { HELP, HelpDot, Tip, useSeenOnce, type HelpTerm } from './Help';

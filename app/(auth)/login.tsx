@@ -4,7 +4,7 @@ import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import { authErrorEs, validCode, validEmail } from '@/lib/authFlow';
 import { supabase } from '@/lib/supabase';
 import { space } from '@/theme';
-import { Button, Field, Screen, Text } from '@/ui';
+import { Button, CatMark, Field, Screen, Text } from '@/ui';
 
 type Mode = 'login' | 'signup' | 'confirm';
 
@@ -56,7 +56,8 @@ export default function Login() {
   return (
     <Screen scroll={false}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, justifyContent: 'center' }}>
-        <Text variant="label">Bro?</Text>
+        <CatMark size={44} />
+        <Text variant="label" style={{ marginTop: space.sm }}>Bro?</Text>
         <Text variant="title" style={{ marginTop: space.xs, marginBottom: space.xxl }}>{title}</Text>
 
         <Field label="Email" value={email} onChangeText={setEmail} autoCapitalize="none"

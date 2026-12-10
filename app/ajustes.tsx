@@ -1,13 +1,21 @@
 import { usePowerSync, useQuery } from '@powersync/react';
 import Constants from 'expo-constants';
-import { router } from 'expo-router';
-import { Alert, Pressable, View } from 'react-native';
-import { supabase } from '@/lib/supabase';
+import * as Notifications from 'expo-notifications';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Alert, Linking, Pressable, View } from 'react-native';
+import { clampPrefs, sampleQuestion, type Prefs } from '@/lib/reflexion';
+import { rescheduleReflexion } from '@/lib/reflexionNotify';
+import { readPrefs, writePrefs } from '@/lib/reflexionStore';
 import { setSettings } from '@/lib/settings';
+import { supabase } from '@/lib/supabase';
+import { useToday } from '@/lib/useToday';
+import { currentUserId } from '@/lib/userId';
 import { ACCENTS, line, radius, space } from '@/theme';
 import { Button, ChipGroup, Header, Row, Screen, Section, Stepper, Text, haptic, useTheme, type ThemeMode } from '@/ui';
-import { fmtKg } from '@/workout/data';
 import { friendlyError } from '@/ui/feedback';
+import { ReflexionSection } from '@/ui/ReflexionSection';
+import { fmtKg } from '@/workout/data';
 
 type S = { increment_kg: number | null; increment_db_kg: number | null };
 
@@ -21,6 +29,47 @@ export default function Ajustes() {
 
   const setInc = (key: 'increment_kg' | 'increment_db_kg', v: number) =>
     setSettings(db, { [key]: v }).catch((e) => Alert.alert('No se guardó', friendlyError(e)));
+
+  const today = useToday();
+  const [prefs, setPrefs] = useState<Prefs | null>(null);
+  const [granted, setGranted] = useState<boolean | null>(null);
+  const [userId, setUserId] = useState('local');
+  const loadReflexion = useCallback(() => {
+    let alive = true;
+    (async () => {
+      const id = await currentUserId(db).catch(() => 'local');
+      const [p, perm] = await Promise.all([
+        readPrefs(id),
+        Notifications.getPermissionsAsync().catch(() => ({ granted: false })),
+      ]);
+      if (!alive) return;
+      setUserId(id);
+      setPrefs(p);
+      setGranted(perm.granted);
+    })();
+    return () => { alive = false; };
+  }, [db]);
+  useFocusEffect(loadReflexion);
+
+  async function applyReflexion(next: Prefs) {
+    const prev = prefs;
+    const clamped = clampPrefs(next);
+    const enabling = clamped.perDay > 0 && (prev?.perDay ?? 0) === 0;
+    setPrefs(clamped);
+    try {
+      await writePrefs(userId, clamped);
+      const res = await rescheduleReflexion({ ask: enabling });
+      setGranted(res.granted);
+      if (enabling && !res.granted) {
+        Alert.alert('Falta el permiso', 'Para que lleguen las preguntas, Bro? necesita permiso de notificaciones.');
+      }
+    } catch (e) {
+      Alert.alert('No se guardó', friendlyError(e));
+      setPrefs(await readPrefs(userId).catch(() => clamped));
+    }
+  }
+
+  const preview = sampleQuestion(`${userId}:${today}`);
 
   // color de acento: se ve al instante y se guarda en la cuenta (llega a los otros teléfonos)
   function pickAccent(hex: string) {
@@ -80,6 +129,24 @@ export default function Ajustes() {
           onChange={(v) => setInc('increment_db_kg', v)} />
         <Text variant="small" style={{ paddingTop: space.sm }}>La progresión redondea a estos saltos.</Text>
       </Section>
+
+      {prefs ? (
+        <ReflexionSection
+          prefs={prefs}
+          granted={granted}
+          previewText={preview.text}
+          onChange={(next) => { applyReflexion(next).catch(() => undefined); }}
+          onPreview={() => router.push({
+            pathname: '/reflexion',
+            params: { slot: `muestra:${preview.id}:${today}`, qid: preview.id, q: preview.text },
+          })}
+          onOpenSettings={() => { Linking.openSettings().catch(() => undefined); }}
+        />
+      ) : (
+        <Section label="Preguntas">
+          <Text variant="small" style={{ paddingTop: space.md }}>Cargando…</Text>
+        </Section>
+      )}
 
       <Section label="Sesión">
         <Row label="Cambiar contraseña" value="→" onPress={() => router.push('/contrasena')} />

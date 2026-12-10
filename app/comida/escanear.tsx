@@ -8,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { lookupBarcode, type OffFood } from '@/lib/off';
 import { findFoodByBarcode, upsertOffFood } from '@/nutrition/data';
 import { gutter, line, palettes, space } from '@/theme';
-import { Button, Header, Screen, Text, ThemeScope } from '@/ui';
+import { Button, CatMark, Header, Screen, Text, ThemeScope } from '@/ui';
 
 // Sobre la cámara siempre paleta oscura, en los dos temas
 const colors = palettes.dark;
@@ -97,7 +97,10 @@ export default function Escanear() {
         onBarcodeScanned={st.busy || st.msg ? undefined : onScan}
       />
       <SafeAreaView edges={['top', 'bottom']} style={styles.overlay} pointerEvents="box-none">
-        <Text variant="label" style={{ color: colors.text }}>Apuntá al código de barras</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }} pointerEvents="none">
+          <CatMark size={28} color={colors.text} />
+          <Text variant="label" style={{ color: colors.text }}>Apuntá al código de barras</Text>
+        </View>
         {/* marco de 1 px, sin color */}
         <View style={styles.frame} />
         <View style={styles.bottom}>

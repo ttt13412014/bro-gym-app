@@ -8,7 +8,8 @@
     "start": "expo start --dev-client",
     "android": "expo run:android",
     "ios": "expo run:ios",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "npx --yes esbuild scripts/reflexion.test.ts --bundle --platform=node --log-level=error | node && npx --yes esbuild scripts/formCheck.test.ts --bundle --platform=node --log-level=error | node"
   },
   "dependencies": {
     "@azure/core-asynciterator-polyfill": "^1.0.2",

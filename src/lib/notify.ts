@@ -11,6 +11,9 @@ async function channels() {
   await Notifications.setNotificationChannelAsync('descanso', {
     name: 'Fin del descanso', importance: Notifications.AndroidImportance.HIGH, vibrationPattern: [0, 400, 150, 400],
   });
+  await Notifications.setNotificationChannelAsync('reflexion', {
+    name: 'Preguntas', importance: Notifications.AndroidImportance.DEFAULT, vibrationPattern: [0, 180],
+  });
   channelsReady = true;
 }
 

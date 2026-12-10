@@ -23,13 +23,17 @@ import { usePasswordResetting } from '@/lib/authFlow';
 import { forgetUserId, rememberUserId, storedUserId } from '@/lib/userId';
 import { SyncNotices, ThemeProvider, useTheme } from '@/ui';
 import { AccentSync } from '@/ui/AccentSync';
+import { ReflexionHost } from '@/lib/reflexionHost';
+import { cancelReflexionNotifications } from '@/lib/reflexionNotify';
 
 SplashScreen.preventAutoHideAsync();
-// recordatorios locales con la app abierta: el de fin de descanso no se muestra (ya vibra el temporizador)
+// Con la app abierta: el fin de descanso no se muestra (ya vibra el temporizador).
+// La pregunta sí, y suena, para cortar lo que estás haciendo.
 Notifications.setNotificationHandler({
   handleNotification: async (n) => {
-    const rest = n.request.content.data?.kind === 'descanso';
-    return { shouldShowBanner: !rest, shouldShowList: !rest, shouldPlaySound: false, shouldSetBadge: false };
+    const kind = n.request.content.data?.kind;
+    const rest = kind === 'descanso';
+    return { shouldShowBanner: !rest, shouldShowList: !rest, shouldPlaySound: kind === 'reflexion', shouldSetBadge: false };
   },
 });
 
@@ -63,7 +67,10 @@ function Root() {
     const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s);
       if (s) { rememberUserId(s.user.id); setOfflineUser(s.user.id); }
-      if (event === 'SIGNED_OUT') { forgetUserId(); setOfflineUser(null); resetSync(); }
+      if (event === 'SIGNED_OUT') {
+        forgetUserId(); setOfflineUser(null); resetSync();
+        cancelReflexionNotifications().catch(() => undefined);
+      }
     });
     return () => sub.subscription.unsubscribe();
   }, []);
@@ -89,6 +96,7 @@ function Root() {
   return (
     <PowerSyncContext.Provider value={powersync}>
       {signedIn ? <AccentSync /> : null}
+      {signedIn ? <ReflexionHost /> : null}
       {/* íconos de la barra de estado: claros sobre oscuro, oscuros sobre claro */}
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, animation: 'fade' }}>
@@ -115,6 +123,7 @@ function Root() {
           <Stack.Screen name="rutina/elegir" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="rutina/plan" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="ajustes" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="reflexion" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="contrasena" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="bienvenida" options={{ animation: 'fade', gestureEnabled: false }} />
         </Stack.Protected>
